@@ -94,7 +94,7 @@ window.CLL={J,ICON,orb:j=>orb(j,0),open:k=>openJ(k)};
 
 /* ---- journey cards ---- */
 $('#jgrid').innerHTML=J.map(j=>j.live?
- `<article class="jc live" style="--glow:${j.c[0]}">${orb(j,150,'float')}<div><p class="num">Journey ${j.n}</p><h3>${j.name}</h3><p class="tl">${esc(j.tag)}</p><p class="d" style="margin-top:8px">${esc(j.desc)}</p><p class="status live" style="margin-top:12px"><i></i>Available now</p></div><div class="cta" style="margin:0;flex-direction:column"><a class="btn" href="space-explorer/index.html">Start Space Explorer</a><button class="btn ghost" data-open="${j.k}">Programme details</button></div></article>`:
+ `<article class="jc live" style="--glow:${j.c[0]}">${orb(j,150,'float')}<div><p class="num">Journey ${j.n}</p><h3>${j.name}</h3><p class="tl">${esc(j.tag)}</p><p class="d" style="margin-top:8px">${esc(j.desc)}</p><p class="status live" style="margin-top:12px"><i></i>Available now</p></div><div class="cta" style="margin:0;flex-direction:column"><a class="btn" href="space-explorer.html">Start Space Explorer</a><button class="btn ghost" data-open="${j.k}">Programme details</button></div></article>`:
  `<button class="jc" data-open="${j.k}" style="--glow:${j.c[1]}" aria-label="${esc(j.name)}, in development. Open programme details.">${orb(j,84)}<span class="num">Journey ${j.n}</span><h3>${j.name}</h3><p class="tl">${esc(j.tag)}</p><p class="d">${esc(j.desc)}</p><span class="row"><span class="status dev" style="margin:0"><i></i>In development</span><span class="more">Details →</span></span></button>`).join('');
 
 /* ---- journey modal (deep-linkable: #journey-02 …) ---- */
@@ -104,7 +104,7 @@ function openJ(k,push=true){ const j=J.find(x=>x.k===k); if(!j) return; lastFocu
    <p style="font-size:18px">${esc(j.desc)}</p>
    <div class="mgrid"><div class="mbox"><h4>${j.live?'Learning objectives':'Planned learning objectives'}</h4><ul>${j.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div><div class="mbox"><h4>${j.live?'The experience':'Expected experience'}</h4><p style="margin:0;font-size:15px">${esc(j.exp)}</p></div></div>
    <div class="mbox" style="margin-top:18px"><h4>Topics children ${j.live?'discover':'will discover'}</h4><div class="topics">${j.topics.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
-   ${j.live?`<div class="cta"><a class="btn" href="space-explorer/index.html">Start Space Explorer</a></div>`:`<p class="note">This journey is being designed and built. It is not playable yet. Space Explorer is available to explore today.</p><div class="cta"><a class="btn" href="space-explorer/index.html">Try Space Explorer instead</a><button class="btn ghost" id="jmBack">Back to all journeys</button></div>`}`;
+   ${j.live?`<div class="cta"><a class="btn" href="space-explorer.html">Start Space Explorer</a></div>`:`<p class="note">This journey is being designed and built. It is not playable yet. Space Explorer is available to explore today.</p><div class="cta"><a class="btn" href="space-explorer.html">Try Space Explorer instead</a><button class="btn ghost" id="jmBack">Back to all journeys</button></div>`}`;
   modal.hidden=false; document.body.style.overflow='hidden'; body.focus();
   if(push){ try{ history.replaceState(null,'','#journey-'+j.n); }catch(e){} }
   $('#jmX').onclick=closeJ; const b=$('#jmBack'); if(b) b.onclick=closeJ; }
@@ -134,8 +134,8 @@ $('#pillars').innerHTML=PL.map((x,i)=>`<div class="pl"><div class="demo ${x.cls}
 
 /* ---- certificates: original images, shown unaltered. Drop the files into assets/certificates/ ---- */
 const CERTS=[
- {file:'assets/certificates/certificate-ar-vr-english-language-teaching.jpg',title:'Experiencing Augmented Reality and Virtual Reality in English Language Teaching',rows:[['Provider','OpenLearning / IMPROVE'],['Issued','16 December 2026']]},
- {file:'assets/certificates/certificate-instructional-design-usm.jpg',title:'Instructional Design',rows:[['Institution','Universiti Sains Malaysia (USM)'],['Programme','APEX / i-CRED'],['Issued','1 December 2026']]}];
+ {file:'certificate-ar-vr-english-language-teaching.jpg',title:'Experiencing Augmented Reality and Virtual Reality in English Language Teaching',rows:[['Provider','OpenLearning / IMPROVE'],['Issued','16 December 2026']]},
+ {file:'certificate-instructional-design-usm.jpg',title:'Instructional Design',rows:[['Institution','Universiti Sains Malaysia (USM)'],['Programme','APEX / i-CRED'],['Issued','1 December 2026']]}];
 $('#cgrid').innerHTML=CERTS.map((c,i)=>`<article class="cert"><button class="frame" data-cert="${i}" aria-label="Enlarge certificate: ${esc(c.title)}"><img src="${c.file}" alt="Certificate: ${esc(c.title)}" data-i="${i}"></button><div class="info"><h3>${esc(c.title)}</h3><dl>${c.rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><span class="kind">Completed professional learning course</span></div></article>`).join('');
 $$('#cgrid img').forEach(img=>img.addEventListener('error',()=>{ const fr=img.parentElement; const c=CERTS[img.dataset.i]; const d=document.createElement('div'); d.className='frame'; d.innerHTML=`<div class="ph"><b>${esc(c.title)}</b><small>${esc(c.rows[0][1])}</small><small>Certificate image coming soon</small></div>`; fr.replaceWith(d); }));
 const lb=$('#lightbox'); function closeLB(){ lb.hidden=true; document.body.style.overflow=''; }
@@ -144,7 +144,7 @@ $('#lbX').onclick=closeLB; lb.addEventListener('click',e=>{ if(e.target===lb) cl
 
 /* ---- contact ---- */
 $('#contactBox').innerHTML=CONTACT_EMAIL?`<p style="margin:0;color:var(--dim)">Write to Suganti</p><p class="em">${esc(CONTACT_EMAIL)}</p><a class="btn" href="mailto:${esc(CONTACT_EMAIL)}">Send an email</a>`:
- `<p style="margin:0;font:700 20px Fredoka,sans-serif">Contact details are coming soon.</p><p style="color:var(--dim);margin:8px 0 16px">In the meantime, step inside the first journey.</p><a class="btn" href="space-explorer/index.html">Start Space Explorer</a>`;
+ `<p style="margin:0;font:700 20px Fredoka,sans-serif">Contact details are coming soon.</p><p style="color:var(--dim);margin:8px 0 16px">In the meantime, step inside the first journey.</p><a class="btn" href="space-explorer.html">Start Space Explorer</a>`;
 
 /* ---- nav ---- */
 const mb=$('#menuBtn'), links=$('#links'); mb.onclick=()=>{ const o=links.classList.toggle('open'); mb.setAttribute('aria-expanded',o); };
@@ -156,8 +156,8 @@ const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting) $$(
 const fb=$('#orbsFallback'); fb.innerHTML=J.map(j=>`<button data-open="${j.k}" aria-label="${esc(j.name)}" style="border-radius:50%">${orb(j,j.live?130:64,'float')}</button>`).join('');
 function fallback(){ fb.classList.add('on'); $('#worlds').style.display='none'; }
 function load3D(){ const c=document.createElement('canvas'); const ok=!!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'))); if(!ok) return fallback();
-  const s=document.createElement('script'); s.src='assets/vendor/three.min.js'; s.onerror=fallback;
-  s.onload=()=>{ const w=document.createElement('script'); w.src='assets/js/worlds.js'; w.onerror=fallback; document.body.appendChild(w); }; document.body.appendChild(s); }
+  const s=document.createElement('script'); s.src='three.min.js'; s.onerror=fallback;
+  s.onload=()=>{ const w=document.createElement('script'); w.src='worlds.js'; w.onerror=fallback; document.body.appendChild(w); }; document.body.appendChild(s); }
 if('requestIdleCallback' in window) requestIdleCallback(load3D,{timeout:1200}); else setTimeout(load3D,300);
 window.CLL.fallback=fallback;
 }

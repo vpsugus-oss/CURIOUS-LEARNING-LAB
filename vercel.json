@@ -1,0 +1,8 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "headers": [
+    { "source": "/(.*)\\.(jpg|png|svg|js|css)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=86400" } ] },
+    { "source": "/(.*)", "headers": [ { "key": "Permissions-Policy", "value": "xr-spatial-tracking=(self), camera=(self)" } ] }
+  ]
+}
