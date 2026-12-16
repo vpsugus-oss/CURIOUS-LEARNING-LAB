@@ -102,14 +102,21 @@ const synth = window.speechSynthesis;
 let voices=[], queue=[], current=null, paused=false, lastLines=[], token=0;
 function loadVoices(){ try{ voices = synth? synth.getVoices().filter(v=>/^en/i.test(v.lang)) : []; }catch(e){ voices=[]; } }
 if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
-function pick(kind){
+const FEMALE=/zira|hazel|susan|female|samantha|karen|moira|tessa|aria|jenny|\bana\b|emma|michelle|sonia|libby|natasha|clara|heera|veena|catherine|linda|heather|elizabeth|ava|allison|serena|kate|fiona|victoria|nicky|joanna|salli|kimberly|ivy|amy|olivia|google us english$|google uk english female|swara|neerja|aditi|isha|kalpana/i;
+const MALE_PREF=[/(Andrew|Brian|Guy|Christopher|Eric|Roger|Steffan|Ryan|Thomas|Davis|Tony|Jason|William|Prabhat|Wayne|Liam|Neil).*Natural/i,/Natural.*(Andrew|Brian|Guy|Christopher|Eric|Roger|Steffan|Ryan|Thomas|Davis|Tony|Jason|William|Prabhat|Liam)/i,/Google UK English Male/i,/Microsoft (George|Ryan|David|Mark|Ravi|James|Richard|Sean)/i,/\b(Daniel|Arthur|Oliver|Alex|Fred|Aaron|Gordon|Lee|Rishi|Tom|Reed|Eddy)\b/i,/\bmale\b/i];
+let chosen=null;
+const LANG_RANK=l=>/^en[-_]US/i.test(l)?0:/^en[-_]GB/i.test(l)?1:/^en[-_](AU|CA|IE|NZ)/i.test(l)?2:3;
+A.listVoices=function(){ if(!voices.length) loadVoices(); const male=voices.filter(v=>!FEMALE.test(v.name));
+  const score=v=>{ let s=LANG_RANK(v.lang)*10; if(/natural|neural|online/i.test(v.name)) s-=25; if(/google/i.test(v.name)) s-=8; const i=MALE_PREF.findIndex(r=>r.test(v.name)); s+=i<0?20:i; return s; };
+  return male.slice().sort((x,y)=>score(x)-score(y)); };
+function pick(){
   if(!voices.length) loadVoices();
-  const pref = kind==='cosmo'
-    ? [/Natural.*(Ana|Aria|Jenny|Emma)/i,/Google UK English Female/i,/Samantha/i,/Karen|Moira|Tessa/i,/Female/i]
-    : [/Natural.*(Ryan|Guy|Christopher|Andrew|Brian|Thomas)/i,/Google UK English Male/i,/Daniel/i,/Arthur|Oliver|Alex/i,/Male/i];
-  for(const r of pref){ const v=voices.find(v=>r.test(v.name)); if(v) return v; }
-  return voices[0]||null;
+  if(A.settings.voice){ const v=voices.find(v=>v.name===A.settings.voice); if(v) return v; }
+  if(chosen&&voices.includes(chosen)) return chosen;
+  const list=A.listVoices(); return chosen=list[0]||voices[0]||null;
 }
+A.currentVoice=()=>{ const v=pick(); return v?v.name+' ('+v.lang+')':'none'; };
+const speakText=t=>t.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/—|–/g,', ').replace(/…/g,'.').replace(/−(\d)/g,'minus $1').replace(/°C/g,' degrees Celsius').replace(/\bkm\b/g,'kilometres');
 A.hasSpeech = !!synth;
 /* lines: [{v:'n'|'c', t:'text'}] */
 A.say = function(lines, opts={}){
@@ -127,16 +134,17 @@ function next(tk, done){
   A.onSpeak(l);
   if(!synth){ // silent fallback: show caption, wait reading time
     current={l}; setTimeout(()=>next(tk,done), Math.max(1800, l.t.length*65)); return; }
-  const u = new SpeechSynthesisUtterance(l.t);
-  const v = pick(l.v==='c'?'cosmo':'narrator'); if(v) u.voice=v;
+  const u = new SpeechSynthesisUtterance(speakText(l.t));
+  const v = pick(); if(v){ try{ u.voice=v; u.lang=v.lang; }catch(e){} }
   const slow = A.settings.slow;
-  if(l.v==='c'){ u.rate = slow?0.8:1.0; u.pitch=1.35; } else { u.rate = slow?0.72:0.9; u.pitch=0.78; }
+  // one male voice for the whole journey; Cosmo speaks a touch brighter and quicker
+  if(l.v==='c'){ u.rate = slow?0.78:0.97; u.pitch=1.0; } else { u.rate = slow?0.72:0.9; u.pitch=0.85; }
   u.volume = A.settings.volume;
   let finished=false;
   const fin=()=>{ if(finished) return; finished=true; clearTimeout(guard); setTimeout(()=>next(tk,done),260); };
   u.onend=fin; u.onerror=fin;
   // guard against browsers that never fire onend
-  let guard; const gf=()=>{ if(paused){ guard=setTimeout(gf,800); return; } fin(); }; guard=setTimeout(gf, 4000 + l.t.length*110*(slow?1.4:1));
+  let guard; const gf=()=>{ if(paused||(synth.speaking&&Date.now()-started<60000)){ guard=setTimeout(gf,700); return; } fin(); }; const started=Date.now(); guard=setTimeout(gf, 4000 + l.t.length*110*(slow?1.4:1));
   current={l,u}; duck(true);
   try{ synth.speak(u); }catch(e){ fin(); }
 }

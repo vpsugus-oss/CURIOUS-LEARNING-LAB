@@ -110,7 +110,7 @@ function buildStep(st){
   // per-scene tools
   const T=[]; const sc=st.scene;
   if(sc==='solar'&&!st.activity){ T.push(...solarTools()); }
-  if(sc==='sunclose'){ T.push(tool('Sun facts',()=>say([N('The Sun is about one hundred and nine times wider than Earth. Its surface is about five thousand five hundred degrees Celsius. Its light takes about eight minutes to reach us.')]))); setPanel(sunPanel()); }
+  if(sc==='sunclose'){ T.push(arTool('sun')); T.push(tool('Sun facts',()=>say([N('The Sun is about one hundred and nine times wider than Earth. Its surface is about five thousand five hundred degrees Celsius. Its light takes about eight minutes to reach us.')]))); setPanel(sunPanel()); }
   if(sc==='daynight'){ T.push(tool('Spin Earth faster',b=>{ const on=S.cmd('spin'); b.classList.toggle('on',on); })); }
   if(sc==='shadows'){ T.push(slider('Move the Sun',0.25,v=>S.cmd('setSun',v))); T.push(tool('Morning',()=>{ S.cmd('setSun',0.1); say([C('Morning! The Sun is low, so the shadow is long.')]); }),tool('Midday',()=>{ S.cmd('setSun',0.5); say([C('Midday! The Sun is high, so the shadow is short.')]); }),tool('Evening',()=>{ S.cmd('setSun',0.9); say([C('Evening! The shadow is long again, pointing the other way.')]); })); }
   if(sc==='planet'&&st.planet==='earth'){ T.push(tool('Day & night',()=>S.planetFeat.dayNight()),tool('Show the Moon',b=>b.classList.toggle('on',!!S.planetFeat.moon())),arTool('earth')); setPanel(planetPanel('earth')); }
@@ -149,16 +149,38 @@ function planetPanel(k){ const p=P[k]; const big=11.2;
    `<p class="pr">Moon counts change as scientists discover more. Checked 2026 (NASA, Minor Planet Center).</p>`; }
 function sunPanel(){ return `<h3>The Sun</h3><div class="pr">A star, not a planet</div>`+factRow('Size','About 109 Earths wide','The Sun is about one hundred and nine Earths wide.',100,'var(--gold)')+factRow('Surface','About 5,500°C','The Sun’s surface is about five thousand five hundred degrees Celsius.',100,'#ff6a2b')+factRow('Light','Reaches Earth in about 8 minutes','Sunlight takes about eight minutes to reach Earth.')+factRow('Safety','Never look straight at the Sun','Never look straight at the Sun. It can hurt your eyes.'); }
 
-/* ---------------- AR ---------------- */
+/* ---------------- AR: same approach as the StickUp AR Explorer ----------------
+   Google <model-viewer> opens each 3D model (.glb) in:
+   - Android: in-page WebXR or Google Scene Viewer
+   - iPhone / iPad: Apple AR Quick Look (model-viewer converts the model for iOS)
+   - laptops: an interactive 3D model to spin and zoom */
+const AR_NAMES={mercury:'Mercury',venus:'Venus',earth:'Earth',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',moon:'the Moon',sun:'the Sun','earth-layers':'Earth’s layers'};
+const MV_DIR=(()=>{ const s=[...document.scripts].find(x=>/three\.min\.js/.test(x.src)); return s?s.src.replace(/three\.min\.js.*$/,''):''; })();
+let mvLoading=null;
+function loadMV(){ if(window.customElements&&customElements.get('model-viewer')) return Promise.resolve();
+  if(!mvLoading) mvLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=MV_DIR+'model-viewer-umd.min.js'; s.onload=()=>res(); s.onerror=()=>{ mvLoading=null; rej(new Error('viewer')); }; document.head.appendChild(s); });
+  return mvLoading; }
 function arTool(k){ return tool('See it in my room (AR)',()=>startAR(k),'ar'); }
-async function startAR(k){ A.init(); const ok=await S.arSupported();
-  if(!ok){ openAct(`<div class="qh"><h3>AR is not available here</h3></div><p>This device or browser can’t place 3D objects in your room, so we will keep exploring in 3D. Drag to turn, and pinch to zoom!</p><p class="pr" style="color:var(--dim);font-size:14px">For grown-ups: room-scale AR works in Chrome on many Android phones when Space Explorer is opened on its own web page over HTTPS. iPhones and iPads do not support this kind of web AR yet. Viewers that show the app inside another page usually block the camera.</p><div class="row"><button class="btn" id="arOk">Keep exploring in 3D</button></div>`);
-    say([C('Augmented reality is not available on this device, so let’s keep exploring in 3D!')]); $('#arOk').onclick=closeAct; return; }
-  openAct(`<div class="qh"><h3>Use the camera?</h3></div><p>Ask a grown-up first. The camera is only used to show the planet in your room. Nothing is recorded.</p><div class="row"><button class="btn" id="arYes">Yes, show it in my room</button><button class="btn g" id="arNo">No thanks</button></div>`);
-  say([C('Ask a grown-up first! The camera only shows the planet in your room.')]);
-  $('#arNo').onclick=closeAct; $('#arYes').onclick=async()=>{ closeAct(); const ov=$('#arOverlay'); ov.classList.remove('hidden');
-    try{ const api=await S.startAR(k,ov,()=>{ ov.classList.add('hidden'); say([C('Camera off. Welcome back!')]); }); ov.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>api[b.dataset.ar]()); say([C('Point at the floor or a table, then tap to place it. Walk around it!')]); }
-    catch(e){ ov.classList.add('hidden'); openAct(`<h3>AR could not start</h3><p>The camera or AR was blocked here. Let’s keep exploring in 3D.</p><div class="row"><button class="btn" id="arOk">OK</button></div>`); $('#arOk').onclick=closeAct; } }; }
+function closeARModal(){ const m=$('#arModal'); if(m) m.remove(); }
+async function startAR(k){ A.init(); closeARModal(); const name=AR_NAMES[k]||k;
+  const m=document.createElement('section'); m.id='arModal'; m.className='modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-label','See '+name+' in your room');
+  m.innerHTML=`<div class="mbox" style="max-width:720px;position:relative"><button class="btn g x" id="arX">Close</button><h2>${esc(name.charAt(0).toUpperCase()+name.slice(1))} in your room</h2>
+    <p style="color:var(--dim);margin:4px 0 12px">Spin it with your finger. On a phone or tablet, tap the yellow button to place it in your room with the camera. Ask a grown-up first!</p>
+    <div id="arStage" style="position:relative;height:min(58vh,520px);border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1b2560,#060a1c)"><p style="position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)">Loading the 3D model…</p></div>
+    <p id="arMsg" style="margin:12px 0 0;color:var(--dim);font-size:15px"></p></div>`;
+  document.body.appendChild(m); $('#arX').onclick=closeARModal; m.addEventListener('click',e=>{ if(e.target===m) closeARModal(); });
+  say([C('Here is '+name+' as a 3D model. Spin it around! On a phone or tablet, ask a grown-up, then tap the yellow button to put it in your room.')]);
+  try{ await loadMV(); }catch(e){ $('#arStage').innerHTML='<p style="padding:24px">The 3D viewer could not load. Check the internet connection and try again.</p>'; return; }
+  if(!$('#arModal')) return;
+  $('#arStage').innerHTML=`<model-viewer id="mv" src="model-${k}.glb" alt="3D model of ${esc(name)}" ar ar-modes="scene-viewer quick-look webxr" ar-scale="auto" ar-placement="floor" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" touch-action="pan-y" shadow-intensity="0.6" exposure="1.1" interaction-prompt="auto" style="width:100%;height:100%;background:transparent;--poster-color:transparent">
+      <button slot="ar-button" style="position:absolute;left:50%;bottom:16px;transform:translateX(-50%);min-height:56px;padding:0 24px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffcf6b,#ff9a1f);color:#1d1000;font:900 18px 'Exo 2',sans-serif;box-shadow:0 10px 30px rgba(255,160,40,.45);cursor:pointer">Open in my room (AR)</button></model-viewer>`;
+  const mv=$('#mv'), msg=$('#arMsg');
+  mv.addEventListener('load',()=>{ if(!mv.canActivateAR){ msg.textContent='This device can’t open AR, but you can spin and zoom the 3D model. Try on a phone or tablet to see it in your room!'; } else { msg.textContent='Tap “Open in my room (AR)”. Point the camera at the floor or a table and move the phone slowly from side to side for a few seconds — the model appears when the floor is found. Walk around it!'; } });
+  mv.addEventListener('error',()=>{ msg.textContent='The 3D model could not be shown on this device.'; });
+  mv.addEventListener('ar-status',e=>{ const s=e.detail&&e.detail.status; if(s==='session-started') A.stop(true); if(s==='failed') msg.textContent='AR could not start here. On Android, make sure “Google Play Services for AR” is installed. On iPhone, use Safari.'; if(s==='not-presenting') say([C('Welcome back, explorer!')]); });
+}
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeARModal(); });
+SE.startAR=startAR;
 
 /* ---------------- activity card ---------------- */
 function openAct(html,cls){ const a=$('#act'); a.className=cls||''; a.innerHTML=html; a.classList.remove('hidden'); state.quizOpen=true; a.scrollTop=0; }
@@ -276,10 +298,12 @@ function coreTools(i){ const T=SE.LAYERS.map((l,j)=>tool(l.name,()=>{ S.cmd('zoo
   if(i===1) T.push(tool('Show the slow movement',()=>{ S.cmd('select',1); say([C('Watch the glowing dots go round and round. Hot rock rises slowly, cools, and sinks again. This very slow flow pushes Earth’s plates, which are big pieces of the crust.')]); }));
   if(i===2) T.push(tool('Show magnetic field',()=>{ S.cmd('select',2); S.fly([-4.2,2.4,5.2],[0,0,0],2); say([C('The blue lines show Earth’s invisible magnetic field. It is made by the swirling liquid metal in the outer core, and it helps protect us from some tiny particles from space.')]); }));
   if(i===3) T.push(tool('Spin the inner core',()=>S.cmd('spinLayer',3)),tool('Why is it solid?',()=>say([N('The inner core is super hot, about five thousand two hundred degrees. But all the rock and metal above press down on it so hard that the iron cannot melt. The pressure keeps it solid!')])));
+  T.push(arTool('earth-layers'));
   setTimeout(()=>{ setPanel(layerPanel(i)); bindLegend(); },60); return T; }
 
 /* exploded model controls are added in step 'explode' */
 const _build=buildStep; buildStep=function(st){ if(st.id==='explode'&&st.scene==='core'){ const T=[tool('Separate / join layers',b=>{ const on=S.cmd('explode'); b.classList.toggle('on',on); say([C(on?'The layers are separated! Tap one to explore it.':'Earth is back together!')]); })];
+    T.push(arTool('earth-layers'));
     SE.LAYERS.forEach((l,i)=>T.push(tool('Hide/show '+l.name,b=>{ const v=S.cmd('toggle',i); b.classList.toggle('on',!v); }),tool('Spin '+l.name,()=>{ S.cmd('spinLayer',i); say([C(l.name)]); })));
     setTools(T); setPanel(legendPanel()); bindLegend(); S.onLayerTap=i=>{ if(i>=0) say([N(SE.LAYERS[i].name+'. '+SE.LAYERS[i].state+'.')]); }; say(stepLines(st),glowNext); return; }
   if(st.scene==='core'&&st.layer!==undefined){ S.onLayerTap=()=>{}; }
@@ -398,6 +422,8 @@ function goSettings(){ const s=PR.settings; $('#settings').classList.remove('hid
    <div class="set"><label>Display</label>${seg('pics',[['false','3D'],['true','Pictures (for slower devices)']],!!s.pics)}</div>
    <div class="set"><label>Motion</label>${seg('reduced',[['false','Full motion'],['true','Reduced motion']],S.reduced)}</div>
    <div class="set"><label>Voice speed</label>${seg('slow',[['false','Normal'],['true','Slow']],A.settings.slow)}</div>
+   <div class="set"><label for="vSel">Narrator voice</label><select id="vSel" style="font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#050a1f;color:var(--ink);max-width:100%"></select><button class="btn g" id="vTest">Test</button></div>
+   <p class="pr" style="color:var(--dim);margin-top:-4px">If a word sounds wrong, try another voice. Voices marked Natural or Online usually sound best.</p>
    <div class="set"><label for="vVol">Voice volume</label><input type="range" id="vVol" min="0" max="1" step="0.05" value="${A.settings.volume}"></div>
    <div class="set"><label for="mVol">Music volume</label><input type="range" id="mVol" min="0" max="1" step="0.05" value="${A.settings.music}"></div>
    <div class="set"><button class="btn g" id="tVoice">Test the voices</button></div>
@@ -407,6 +433,9 @@ function goSettings(){ const s=PR.settings; $('#settings').classList.remove('hid
     if(k==='pics'){ s.pics=v==='true'; save(); location.reload(); return; }
     if(k==='reduced'){ S.reduced=v==='true'; s.reduced=S.reduced; } if(k==='slow'){ A.settings.slow=v==='true'; s.slow=A.settings.slow; $('#bSlow').classList.toggle('on',A.settings.slow); } save(); }));
   $('#vVol').oninput=e=>{ A.settings.volume=+e.target.value; s.volume=A.settings.volume; save(); }; $('#mVol').oninput=e=>{ A.setMusicVol(+e.target.value); s.music=+e.target.value; save(); };
+  const vs=$('#vSel'), list=A.listVoices(); vs.innerHTML='<option value="">Automatic (best available)</option>'+list.map(v=>`<option value="${esc(v.name)}" ${A.settings.voice===v.name?'selected':''}>${esc(v.name)} — ${esc(v.lang)}</option>`).join('');
+  vs.onchange=()=>{ A.settings.voice=vs.value; s.voice=vs.value; save(); A.init(); say([N('This is Saturn. It is a gas giant, and it is famous for its rings.')]); };
+  $('#vTest').onclick=()=>{ A.init(); say([N('This is Saturn. It is a gas giant, and it is famous for its rings.')]); };
   $('#tVoice').onclick=()=>{ A.init(); say([N('This is the narrator. Our universe is vast, and beautiful.'),C('And this is me, Cosmo!')]); }; $('#sX').onclick=()=>$('#settings').classList.add('hidden'); }
 
 /* ---------------- GROWN-UPS ---------------- */
@@ -427,7 +456,7 @@ function dashboard(){ const {mastered,practice}=topicReport(); const done=M.filt
    <h3>Suggested home activities</h3><ul>${SE.HOME_ACTIVITIES.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <h3>Progress report</h3><div class="set"><label for="nick">Child’s first name or nickname (optional, for the report)</label><input type="text" id="nick" maxlength="20" value="${esc(PR.nick)}"></div><pre class="rep" id="rep">${esc(reportText())}</pre><div class="set"><button class="btn" id="cp">Copy report</button><span id="cpMsg"></span></div>
    <h3>About the science</h3><p>Facts were checked against NASA, ESA, USGS and NOAA sources. Simplified explanations are written for ages 5–7; for example, “the mantle moves like thick toothpaste” simplifies solid-state convection. Scale is exaggerated where labelled (Solar System easy view, Earth’s crust thickness, atmosphere layers, Earth–Moon distance). Moon counts for Jupiter (100+), Saturn (280+) and Uranus (29) reflect 2025–2026 announcements and keep changing.</p>
-   <h3>Device notes</h3><p>3D runs on laptops, desktops, phones and tablets with WebGL. AR uses WebXR hit-testing (mainly Chrome on Android, on the app’s own HTTPS page). iPhone/iPad web AR is not available, so a 3D view is used. Narration uses the device’s built-in voices; music is generated live in the browser.</p>
+   <h3>Device notes</h3><p><b>Narrator voice:</b> ${esc(A.currentVoice())}</p><p><b>This device:</b> ${window.SE_PICMODE?'Picture mode ('+esc(window.SE_PICMODE)+')':'3D mode is working'}${S.glMode?' · '+esc(S.glMode):''}.</p><p>3D runs on laptops, desktops, phones and tablets with WebGL. AR uses Google model-viewer: Android opens in-page AR or Google Scene Viewer, iPhone/iPad open Apple AR Quick Look, and laptops show a 3D model to spin. AR needs the website’s HTTPS address (for example the Vercel link). Narration uses the device’s built-in voices; music is generated live in the browser.</p>
    <h3>References</h3><ul class="refs">${SE.REFS.map(r=>`<li><a href="${r[1]}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join('')}</ul>
    <div class="set" style="margin-top:20px"><button class="btn g" id="reset">Reset all progress</button><span id="rsMsg"></span></div>`;
   $('#aX').onclick=()=>$('#adult').classList.add('hidden');
@@ -444,19 +473,21 @@ $('#bSet').onclick=goSettings; $('#bAdult').onclick=goAdult;
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('#settings').classList.add('hidden'); $('#adult').classList.add('hidden'); } });
 
 /* ---------------- boot & cinematic intro ---------------- */
-(function boot(){ const s=PR.settings; A.settings.slow=s.slow; A.settings.volume=s.volume; A.settings.music=s.music; if(s.reduced!==null) S.reduced=s.reduced; $('#bSlow').classList.toggle('on',s.slow);
+(function boot(){ const s=PR.settings; A.settings.slow=s.slow; A.settings.volume=s.volume; A.settings.voice=s.voice||''; A.settings.music=s.music; if(s.reduced!==null) S.reduced=s.reduced; $('#bSlow').classList.toggle('on',s.slow);
   if(!s.musicOn){ A.toggleMusic(false); $('#bMusic').classList.add('off'); }
   let ok=!s.pics, why=s.pics?'chosen':'';
   if(ok){ if(typeof THREE==='undefined'||!THREE.OrbitControls||!S.init){ ok=false; why='lib'; }
-    else { const tc=document.createElement('canvas'); if(!(window.WebGLRenderingContext&&(tc.getContext('webgl')||tc.getContext('experimental-webgl')))){ ok=false; why='gl'; } else { try{ S.init($('#c'),$('#labels'),s.quality); }catch(e){ ok=false; why='gl:'+(e&&e.message); } } } }
+    else { try{ S.init($('#c'),$('#labels'),s.quality); }catch(e){ ok=false; why='gl: '+((e&&e.message)||'WebGL unavailable'); } } }
   if(!ok){ S.initPic($('#c'),$('#labels')); S.enablePictures(); window.SE_PICMODE=why;
-    if(why!=='chosen') $('#loadTxt').textContent='Picture mode: 3D is not available on this device, so you will explore with pictures. Everything else works!'; }
-  S.show('home'); let pct=0; const lb=$('#loadBar'); const tick=setInterval(()=>{ pct=Math.min(100,pct+12); lb.style.width=pct+'%'; if(pct>=100){ clearInterval(tick); $('#loadTxt').textContent='Ready for launch!'; $('#bBegin0').classList.remove('hidden'); $('#bBegin0').focus(); } },120);
+    if(why!=='chosen') $('#loadTxt').innerHTML='Picture mode: full 3D could not start here, so you will explore with 3D models and pictures where possible. Everything else works!<br><small style="opacity:.7">For grown-ups, reason: '+esc(why)+'</small>'; }
+  S.show('home'); let pct=0; const lb=$('#loadBar'); const tick=setInterval(()=>{ pct=Math.min(100,pct+12); lb.style.width=pct+'%'; if(pct>=100){ clearInterval(tick); if(!window.SE_PICMODE||window.SE_PICMODE==='chosen') $('#loadTxt').textContent='Ready for launch!'; $('#bBegin0').classList.remove('hidden'); $('#bBegin0').focus(); } },120);
   $('#bBegin0').onclick=()=>{ A.init(); $('#intro').remove(); intro(); }; })();
-function intro(){ const skip=$('#skip'); skip.classList.remove('hidden'); let done=false; S.show('universe'); S.fly([0,10,120],[0,0,0],0.01); $('#labels').style.visibility='hidden';
+function intro(){ const skip=$('#skip'); skip.classList.remove('hidden'); let done=false, cardsDone=false, narrDone=false; S.show('universe'); S.fly([0,10,120],[0,0,0],0.01); $('#labels').style.visibility='hidden';
   const end=()=>{ if(done) return; done=true; skip.classList.add('hidden'); cinematicStop(); $('#labels').style.visibility=''; goHome(); };
+  const maybe=()=>{ if(cardsDone&&narrDone) setTimeout(end,600); };
   skip.onclick=()=>{ A.stop(); end(); };
-  cinematic([{t:'Look up at the night sky…',d:3400},{t:'Every star is a sun. Around them are worlds we are only beginning to explore.',d:4200},{h:'SPACE EXPLORER',p:'THE UNIVERSE IS YOUR CLASSROOM',d:3600},{s:'CONCEPT AND DESIGN BY SUGANTI VEERAPANDIAN',d:3000}],end);
+  cinematic([{t:'Look up at the night sky…',d:3400},{t:'Every star is a sun. Around them are worlds we are only beginning to explore.',d:4200},{h:'SPACE EXPLORER',p:'THE UNIVERSE IS YOUR CLASSROOM',d:3600},{s:'CONCEPT AND DESIGN BY SUGANTI VEERAPANDIAN',d:3000}],()=>{ cardsDone=true; maybe(); });
   setTimeout(()=>{ if(!done) S.fly([0,4,24],[0,0,0],9); },200);
-  say([N('Look up at the night sky.'),N('Every star is a sun. And around them are worlds we are only beginning to explore.'),N('This is your journey. Space Explorer.')]); }
+  say([N('Look up at the night sky.'),N('Every star is a sun. And around them are worlds we are only beginning to explore.'),N('This is your journey. Space Explorer.')],()=>{ narrDone=true; maybe(); });
+  setTimeout(()=>{ narrDone=true; maybe(); },40000); }
 }

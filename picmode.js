@@ -30,10 +30,32 @@ S.initPic=function(canvas,labels){
 };
 // hotspot layer covers the same area as the "cover"-fitted 1280×800 picture
 function layoutHot(){ if(!hotEl) return; const W=innerWidth,H=innerHeight,s=Math.max(W/1280,H/800); hotEl.style.width=1280*s+'px'; hotEl.style.height=800*s+'px'; }
-function view(key){ if(!key) return; const next=front?imgB:imgA, prev=front?imgA:imgB; front=!front;
+/* live 3D models (Google model-viewer) for planets, the Sun and the Moon, so visuals are not static */
+const LIVE={planet_mercury:'mercury',planet_venus:'venus',planet_earth:'earth',planet_mars:'mars',planet_jupiter:'jupiter',planet_saturn:'saturn',planet_uranus:'uranus',planet_neptune:'neptune',sun:'sun',sun_safe:'sun',moonclose:'moon'};
+let mvState='idle', mvEl=null, starBg=null, liveFail=!(()=>{ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } })();
+function mvDir(){ const s=[...document.scripts].find(x=>/three\.min\.js/.test(x.src)); return s?s.src.replace(/three\.min\.js.*$/,''):''; }
+function loadMV(cb){ if(window.customElements&&customElements.get('model-viewer')){ cb(true); return; } if(mvState==='loading'){ setTimeout(()=>loadMV(cb),300); return; } if(mvState==='failed'){ cb(false); return; }
+  mvState='loading'; const s=document.createElement('script'); s.src=mvDir()+'model-viewer-umd.min.js'; s.onload=()=>{ mvState='ok'; cb(true); }; s.onerror=()=>{ mvState='failed'; cb(false); }; document.head.appendChild(s); }
+function stars(){ if(starBg) return starBg; const c=document.createElement('canvas'); c.width=1600; c.height=1000; const x=c.getContext('2d'); const g=x.createRadialGradient(800,500,100,800,500,1000); g.addColorStop(0,'#0d1436'); g.addColorStop(1,'#03050f'); x.fillStyle=g; x.fillRect(0,0,1600,1000);
+  for(let i=0;i<1400;i++){ const r=Math.random(); x.fillStyle=`rgba(255,255,255,${0.25+Math.random()*0.75})`; x.beginPath(); x.arc(Math.random()*1600,Math.random()*1000,r<0.93?0.8:1.6,0,7); x.fill(); } return starBg=c.toDataURL('image/jpeg',0.9); }
+function showLive(model,fallbackKey){ hideLive(); if(liveFail){ return false; }
+  loadMV(ok=>{ if(!ok){ liveFail=true; view(fallbackKey,true); return; } if(!cur||cur.liveModel!==model) return;
+    mvEl=document.createElement('model-viewer'); mvEl.setAttribute('src','model-'+model+'.glb'); mvEl.setAttribute('alt','3D model'); ['camera-controls','auto-rotate'].forEach(a=>mvEl.setAttribute(a,''));
+    mvEl.setAttribute('auto-rotate-delay','0'); mvEl.setAttribute('rotation-per-second','18deg'); mvEl.setAttribute('interaction-prompt','none'); mvEl.setAttribute('exposure','1.15'); mvEl.setAttribute('shadow-intensity','0');
+    mvEl.setAttribute('camera-orbit','-20deg 78deg '+(model==='saturn'?'135%':'110%'));
+    mvEl.style.cssText='position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(78vw,78vh);height:min(78vw,78vh);background:transparent;--poster-color:transparent;z-index:1';
+    let loaded=false; mvEl.addEventListener('load',()=>{ loaded=true; }); mvEl.addEventListener('error',()=>{ liveFail=true; hideLive(); view(fallbackKey,true); });
+    setTimeout(()=>{ if(!loaded&&mvEl){ liveFail=true; hideLive(); view(fallbackKey,true); } },9000);
+    box.appendChild(mvEl); }); return true; }
+function hideLive(){ if(mvEl){ mvEl.remove(); mvEl=null; } }
+function view(key,noLive){ if(!key) return;
+  const live=!noLive&&!liveFail&&LIVE[key];
+  if(cur) cur.liveModel=live||null;
+  if(live){ showLive(live,key); setImg(stars()); if(cur) cur.key=key; hot(key); return; }
+  hideLive(); setImg(key.startsWith('data:')?key:'pic-'+key+'.jpg'); if(cur) cur.key=key; hot(key); }
+function setImg(src){ if(!src) return; const next=front?imgB:imgA, prev=front?imgA:imgB; front=!front;
   next.onload=()=>{ next.classList.add('on'); prev.classList.remove('on'); };
-  next.src=key.startsWith('data:')?key:'pic-'+key+'.jpg'; if(next.complete&&next.naturalWidth) next.onload();
-  if(cur) cur.key=key; hot(key); }
+  next.src=src; if(next.complete&&next.naturalWidth) next.onload(); }
 function hot(key){ layoutHot(); hotEl.innerHTML=''; const list=(SE.PICS&&SE.PICS[key])||[];
   list.forEach(h=>{ if(!cur||!cur.tap) return; const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',h.t.replace(/^sample\d/,'Glowing rock sample'));
     Object.assign(b.style,{left:h.x*100+'%',top:h.y*100+'%',width:h.w*100+'%',height:h.h*100+'%'});
