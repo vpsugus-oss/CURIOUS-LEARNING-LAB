@@ -34,14 +34,14 @@ function badge(j){ const S=256,c=document.createElement('canvas'); c.width=c.hei
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="'+S+'" height="'+S+'" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+window.CLL.ICON[j.k]+'</svg>';
   const im=new Image(); im.onload=()=>{ x.save(); x.shadowColor='rgba(0,0,0,0.45)'; x.shadowBlur=10; x.drawImage(im,S*0.17,S*0.17,S*0.66,S*0.66); x.restore(); t.needsUpdate=true; };
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); return t; }
-J.forEach((j,i)=>{ const g=new T.Group(); const r=j.live?1.6:0.74;
+J.forEach((j,i)=>{ const g=new T.Group(); const r=j.hero?1.6:j.live?0.95:0.74;
   let m;
-  if(j.live){ // the one real planet: Space Explorer
+  if(j.hero){ // the big centre planet: Space Explorer
     m=new T.Mesh(new T.SphereGeometry(r,48,24),new T.MeshStandardMaterial({map:tex(j,0),roughness:0.6,metalness:0.1,emissive:new T.Color(j.c[0]),emissiveIntensity:0.18})); g.add(m);
     const ring=new T.Mesh(new T.RingGeometry(r*1.35,r*2.05,96),new T.MeshBasicMaterial({color:0xffd58a,side:T.DoubleSide,transparent:true,opacity:0.55})); ring.rotation.x=-1.25; ring.rotation.y=0.3; g.add(ring);
     const moon=new T.Mesh(new T.SphereGeometry(0.18,20,12),new T.MeshStandardMaterial({color:0xdfe6ff})); g.add(moon); g.userData.moon=moon;
   } else { // glass discovery bubble with the journey's symbol inside
-    m=new T.Mesh(new T.SphereGeometry(r,40,20),new T.MeshStandardMaterial({color:new T.Color(j.c[0]),transparent:true,opacity:0.22,roughness:0.08,metalness:0.2,depthWrite:false})); g.add(m);
+    m=new T.Mesh(new T.SphereGeometry(r,40,20),new T.MeshStandardMaterial({color:new T.Color(j.c[0]),transparent:true,opacity:j.live?0.42:0.22,roughness:0.08,metalness:0.2,depthWrite:false})); g.add(m);
     const icon=new T.Sprite(new T.SpriteMaterial({map:badge(j),transparent:true,depthWrite:false})); icon.scale.setScalar(r*1.75); g.add(icon); g.userData.icon=icon;
     const rim=new T.Mesh(new T.TorusGeometry(r*1.0,0.025,8,64),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35})); g.add(rim); g.userData.rim=rim;
   }
@@ -53,7 +53,7 @@ J.forEach((j,i)=>{ const g=new T.Group(); const r=j.live?1.6:0.74;
   worlds.push({j,g,m,r,el,i,a:0,ry:0}); });
 
 // layout: Space Explorer in the centre, 12 worlds on two tilted rings around it
-const inner=worlds.filter(w=>!w.j.live);
+const inner=worlds.filter(w=>!w.j.hero);
 inner.forEach((w,k)=>{ w.a=k/inner.length*Math.PI*2+0.13; w.ring=4.15; w.speed=0.045; });
 let spinOff=0, drag=null, vel=0, hover=null;
 function resize(){ const w=stage.clientWidth, h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; const far=w/h<0.9?24:13.5; cam.position.set(0,1.2,far); cam.lookAt(0,0,0); cam.updateProjectionMatrix(); }
@@ -70,7 +70,7 @@ new IntersectionObserver(es=>{ visible=es[0].isIntersecting; }).observe(stage);
 function frame(now){ requestAnimationFrame(frame); if(!visible||document.hidden){ last=now; return; } const dt=Math.min((now-last)/1000,0.05); last=now; if(!reduced) t+=dt;
   if(!drag){ spinOff+=vel; vel*=0.94; }
   const w=stage.clientWidth, h=stage.clientHeight;
-  worlds.forEach(o=>{ const s=o.j.live; if(s){ o.g.position.set(0,Math.sin(t*0.8)*0.15,0); if(o.g.userData.moon){ o.g.userData.moon.position.set(Math.cos(t*0.9)*2.6,Math.sin(t*0.9)*0.7,Math.sin(t*0.9)*2.6); } }
+  worlds.forEach(o=>{ const s=o.j.hero; if(s){ o.g.position.set(0,Math.sin(t*0.8)*0.15,0); if(o.g.userData.moon){ o.g.userData.moon.position.set(Math.cos(t*0.9)*2.6,Math.sin(t*0.9)*0.7,Math.sin(t*0.9)*2.6); } }
     else { const a=o.a+t*o.speed+spinOff; o.g.position.set(Math.cos(a)*o.ring*1.18,Math.sin(a)*o.ring*0.78+Math.sin(t+o.i)*0.06,-0.4); if(o.g.userData.rim) o.g.userData.rim.lookAt(cam.position); }
     o.m.rotation.y+=dt*0.25; const sc=hover===o.j.k?1.15:1; o.g.scale.lerp(v.set(sc,sc,sc),0.15);
     o.g.getWorldPosition(v); v.y-=o.r*1.15; v.project(cam); const front=o.g.position.z>-1||s;

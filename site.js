@@ -24,16 +24,16 @@ const ICON={
 const orb=(j,s,cls='')=>`<span class="orb ${j.k==='space'?'ring':''} ${cls}" style="--a:${j.c[0]};--b:${j.c[1]};--s:${s}px" aria-hidden="true"><svg viewBox="0 0 48 48">${ICON[j.k]}</svg></span>`;
 
 const J=[
- {n:'01',k:'space',name:'Space Explorer',live:true,c:['#ffb03c','#5b2dd6'],tag:'The universe is your classroom.',
+ {n:'01',k:'space',name:'Space Explorer',live:true,hero:true,href:'space-explorer.html',c:['#ffb03c','#5b2dd6'],tag:'The universe is your classroom.',
   desc:'Travel through space, discover the Solar System, explore the eight planets, understand the Sun and journey deep inside Earth.',
   topics:['What is the universe?','What is a galaxy?','What is the Solar System?','The Sun and its importance','All eight planets','Planetary order and characteristics','Planet comparisons','Earth’s atmosphere','Earth’s four internal layers','The Moon','Asteroids, comets and meteors','Weather and the water cycle'],
   goals:['Name the eight planets in order and say something special about each','Explain that the Sun is a star and Earth’s spin makes day and night','Name Earth’s crust, mantle, outer core and inner core and put them in order'],
   exp:'Interactive 3D Solar System, individual planet exploration, an Earth cutaway, audio narration, games, quizzes and AR where supported.'},
- {n:'02',k:'ocean',name:'Ocean Explorer',c:['#19d3c5','#1546b8'],tag:'Dive deep. Discover more.',
+ {n:'02',k:'ocean',name:'Ocean Explorer',live:true,href:'ocean-explorer.html',c:['#19d3c5','#1546b8'],tag:'Dive deep. Discover more.',
   desc:'Dive from the sunlit surface to the deep, dark sea and meet the animals and habitats of the ocean.',
   topics:['What is an ocean?','The five oceans','Ocean zones and depths','Surface water and deep ocean','Marine animals','Sharks, whales, dolphins and turtles','Coral reefs','Underwater plants','How fish breathe','Ocean food chains','Deep-sea creatures','Ocean currents','Tides and waves','Ocean pollution and conservation'],
   goals:['Name the five oceans and describe how the ocean changes as it gets deeper','Explain how fish breathe and how ocean food chains connect animals','Suggest simple ways to help keep the ocean clean'],
-  exp:'A 3D underwater adventure where children dive from the ocean surface into the deep sea, discover marine animals and explore different ocean habitats.'},
+  exp:'A 3D underwater adventure: dive from the sunlit surface to the Mariana Trench in a submarine, meet sharks, whales, dolphins, turtles and deep-sea creatures, explore a coral reef and kelp forest, clean up a reef, and take a five-level challenge, with narration by Bubbles the submarine guide.'},
  {n:'03',k:'dino',name:'Dinosaur Kingdom Explorer',c:['#9be15d','#1f7a4d'],tag:'Travel back to the age of dinosaurs.',
   desc:'Step into a prehistoric world, meet famous dinosaurs and learn how scientists uncover the past.',
   topics:['What were dinosaurs?','When did dinosaurs live?','Triassic, Jurassic and Cretaceous periods','Herbivores and carnivores','Tyrannosaurus rex','Triceratops','Brachiosaurus','Stegosaurus','Velociraptor','Dinosaur habitats','Fossils','How scientists discover dinosaurs','Why non-avian dinosaurs became extinct'],
@@ -94,7 +94,7 @@ window.CLL={J,ICON,orb:j=>orb(j,0),open:k=>openJ(k)};
 
 /* ---- journey cards ---- */
 $('#jgrid').innerHTML=J.map(j=>j.live?
- `<article class="jc live" style="--glow:${j.c[0]}">${orb(j,150,'float')}<div><p class="num">Journey ${j.n}</p><h3>${j.name}</h3><p class="tl">${esc(j.tag)}</p><p class="d" style="margin-top:8px">${esc(j.desc)}</p><p class="status live" style="margin-top:12px"><i></i>Available now</p></div><div class="cta" style="margin:0;flex-direction:column"><a class="btn" href="space-explorer.html">Start Space Explorer</a><button class="btn ghost" data-open="${j.k}">Programme details</button></div></article>`:
+ `<article class="jc live" style="--glow:${j.c[0]}">${orb(j,150,'float')}<div><p class="num">Journey ${j.n}</p><h3>${j.name}</h3><p class="tl">${esc(j.tag)}</p><p class="d" style="margin-top:8px">${esc(j.desc)}</p><p class="status live" style="margin-top:12px"><i></i>Available now</p></div><div class="cta" style="margin:0;flex-direction:column"><a class="btn" href="${j.href}">Start ${j.name}</a><button class="btn ghost" data-open="${j.k}">Programme details</button></div></article>`:
  `<button class="jc" data-open="${j.k}" style="--glow:${j.c[1]}" aria-label="${esc(j.name)}, in development. Open programme details.">${orb(j,84)}<span class="num">Journey ${j.n}</span><h3>${j.name}</h3><p class="tl">${esc(j.tag)}</p><p class="d">${esc(j.desc)}</p><span class="row"><span class="status dev" style="margin:0"><i></i>In development</span><span class="more">Details →</span></span></button>`).join('');
 
 /* ---- journey modal (deep-linkable: #journey-02 …) ---- */
@@ -104,7 +104,7 @@ function openJ(k,push=true){ const j=J.find(x=>x.k===k); if(!j) return; lastFocu
    <p style="font-size:18px">${esc(j.desc)}</p>
    <div class="mgrid"><div class="mbox"><h4>${j.live?'Learning objectives':'Planned learning objectives'}</h4><ul>${j.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div><div class="mbox"><h4>${j.live?'The experience':'Expected experience'}</h4><p style="margin:0;font-size:15px">${esc(j.exp)}</p></div></div>
    <div class="mbox" style="margin-top:18px"><h4>Topics children ${j.live?'discover':'will discover'}</h4><div class="topics">${j.topics.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
-   ${j.live?`<div class="cta"><a class="btn" href="space-explorer.html">Start Space Explorer</a></div>`:`<p class="note">This journey is being designed and built. It is not playable yet. Space Explorer is available to explore today.</p><div class="cta"><a class="btn" href="space-explorer.html">Try Space Explorer instead</a><button class="btn ghost" id="jmBack">Back to all journeys</button></div>`}`;
+   ${j.live?`<div class="cta"><a class="btn" href="${j.href}">Start ${j.name}</a></div>`:`<p class="note">This journey is being designed and built. It is not playable yet. Space Explorer and Ocean Explorer are available to explore today.</p><div class="cta"><a class="btn" href="ocean-explorer.html">Try Ocean Explorer instead</a><button class="btn ghost" id="jmBack">Back to all journeys</button></div>`}`;
   modal.hidden=false; document.body.style.overflow='hidden'; body.focus();
   if(push){ try{ history.replaceState(null,'','#journey-'+j.n); }catch(e){} }
   $('#jmX').onclick=closeJ; const b=$('#jmBack'); if(b) b.onclick=closeJ; }
@@ -117,8 +117,8 @@ addEventListener('hashchange',fromHash); fromHash();
 
 /* ---- roadmap (planned order, no dates) ---- */
 const R=[
- {h:'Now',t:'Launch: Space Explorer',st:'Available now',ks:['space'],now:true,p:'The first complete journey: 3D Solar System, eight planets, Earth’s layers, weather, the Moon, narration, games and a challenge.'},
- {h:'Next',t:'Nature worlds',st:'In development',ks:['ocean','dino','earth','animals'],p:'Oceans, dinosaurs, our planet and its animals, built on the same see, hear, explore, try and explain approach.'},
+ {h:'Now',t:'Live: Space Explorer and Ocean Explorer',st:'Available now',ks:['space','ocean'],now:true,p:'Two complete journeys. Space: the 3D Solar System, eight planets, Earth’s layers, weather and the Moon. Ocean: the five oceans, ocean zones, coral reefs, marine animals, the deep sea and ocean care. Each has narration, games and a challenge.'},
+ {h:'Next',t:'Nature worlds',st:'In development',ks:['dino','earth','animals'],p:'Dinosaurs, our planet and its animals, built on the same see, hear, explore, try and explain approach.'},
  {h:'Then',t:'Inside us',st:'In development',ks:['body','brain'],p:'Age-appropriate journeys through the human body and the brain.'},
  {h:'Later',t:'How things work',st:'In development',ks:['science','computer','phone','electricity','car','engine'],p:'Safe, simulated labs for science, technology, electricity and machines.'}];
 $('#road').innerHTML=R.map(r=>`<li class="${r.now?'now':''}"><span class="st">${r.h} · ${r.st}</span><h3>${r.t}</h3><p style="margin:0;color:var(--dim);font-size:15px">${r.p}</p><div class="orbs">${r.ks.map(k=>{ const j=J.find(x=>x.k===k); return `<span>${orb(j,26)}${j.name}</span>`; }).join('')}</div></li>`).join('');
@@ -154,11 +154,11 @@ const secs=['home','about','journeys','space-explorer','approach','learning-jour
 const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting) $$('#links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)); }),{rootMargin:'-45% 0px -50% 0px'}); secs.forEach(s=>s&&io.observe(s));
 
 /* ---- hero: CSS fallback orbs, then lazy-load the 3D worlds ---- */
-const fb=$('#orbsFallback'); fb.innerHTML=J.map(j=>`<button data-open="${j.k}" aria-label="${esc(j.name)}" style="border-radius:50%">${orb(j,j.live?130:64,'float')}</button>`).join('');
+const fb=$('#orbsFallback'); fb.innerHTML=J.map(j=>`<button data-open="${j.k}" aria-label="${esc(j.name)}" style="border-radius:50%">${orb(j,j.hero?130:j.live?96:64,'float')}</button>`).join('');
 function fallback(){ fb.classList.add('on'); $('#worlds').style.display='none'; }
 function load3D(){ const c=document.createElement('canvas'); const ok=!!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'))); if(!ok) return fallback();
   const s=document.createElement('script'); s.src='three.min.js'; s.onerror=fallback;
-  s.onload=()=>{ const w=document.createElement('script'); w.src='worlds.js'; w.onerror=fallback; document.body.appendChild(w); }; document.body.appendChild(s); }
+  s.onload=()=>{ const w=document.createElement('script'); w.src='worlds.js?v=2'; w.onerror=fallback; document.body.appendChild(w); }; document.body.appendChild(s); }
 if('requestIdleCallback' in window) requestIdleCallback(load3D,{timeout:1200}); else setTimeout(load3D,300);
 window.CLL.fallback=fallback;
 }

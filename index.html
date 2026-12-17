@@ -31,6 +31,7 @@
       <li><a href="#about">About Suganti</a></li>
       <li><a href="#journeys">Discovery Journeys</a></li>
       <li><a href="#space-explorer">Space Explorer</a></li>
+      <li><a href="#ocean-explorer">Ocean Explorer</a></li>
       <li><a href="#approach">My Learning Approach</a></li>
       <li><a href="#learning-journey">My Learning Journey</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -56,7 +57,7 @@
     <canvas id="worlds" aria-hidden="true"></canvas>
     <div id="worldLabels"></div>
     <div class="orbs-fallback" id="orbsFallback"></div>
-    <p class="stage-hint">Tap a world to explore it · Space Explorer is open now</p>
+    <p class="stage-hint">Tap a world to explore it · Space Explorer and Ocean Explorer are open now</p>
   </div>
 </section>
 
@@ -85,6 +86,30 @@
   </div>
 </section>
 
+<!-- OCEAN EXPLORER FEATURE -->
+<section class="feature" id="ocean-explorer">
+  <div class="wrap feature-grid">
+    <div class="feature-copy">
+      <p class="status live"><i></i>Journey 02 · Available now</p>
+      <h2>Ocean Explorer</h2>
+      <p class="tag">Dive deep. Discover more.</p>
+      <p>Climb aboard a little yellow submarine and dive from the sunlit surface to the deepest trench on Earth, guided by Bubbles, a friendly submarine narrator.</p>
+      <ul class="ticks">
+        <li>A 3D dive through all five ocean zones, down to the Mariana Trench</li>
+        <li>A coral reef, a kelp forest and the five oceans on a spinning globe</li>
+        <li>Sharks, whales, dolphins, turtles, octopuses and glowing deep-sea creatures</li>
+        <li>Spoken narration for every step, plus games, a reef clean-up and a five-level challenge</li>
+      </ul>
+      <div class="cta"><a class="btn" href="ocean-explorer.html">Start Ocean Explorer</a><button class="btn ghost" data-open="ocean">See what’s inside</button></div>
+    </div>
+    <div class="feature-shots">
+      <figure class="shot s1"><img src="oe-reef.jpg" alt="Ocean Explorer: a 3D coral reef with a sea turtle, clownfish, octopus and schools of fish" loading="lazy"></figure>
+      <figure class="shot s2"><img src="oe-zones.jpg" alt="Ocean Explorer: the five ocean zones from the sunlight zone to the hadal zone" loading="lazy"></figure>
+      <figure class="shot s3"><img src="oe-deep.jpg" alt="Ocean Explorer: a glowing anglerfish in the dark deep sea" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
 <!-- JOURNEYS -->
 <section class="journeys" id="journeys">
   <div class="wrap">
@@ -93,7 +118,8 @@
     <p class="sub">Thirteen worlds. Endless questions. A lifetime of curiosity.</p>
     <div class="status-row" role="list">
       <span role="listitem" class="pill live"><i></i>01 Space Explorer — available now</span>
-      <span role="listitem" class="pill dev"><i></i>02–13 — in development</span>
+      <span role="listitem" class="pill live"><i></i>02 Ocean Explorer — available now</span>
+      <span role="listitem" class="pill dev"><i></i>03–13 — in development</span>
     </div>
     <div class="jgrid" id="jgrid"></div>
   </div>
@@ -104,7 +130,7 @@
   <div class="wrap">
     <p class="eyebrow">How the lab will grow</p>
     <h2>One journey at a time.</h2>
-    <p class="sub">Space Explorer is live today. The other twelve worlds are being designed now. The order below is the current plan and may change.</p>
+    <p class="sub">Space Explorer and Ocean Explorer are live today. The other eleven worlds are being designed now. The order below is the current plan and may change.</p>
     <ol class="road" id="road"></ol>
   </div>
 </section>
@@ -188,7 +214,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><img src="logo.svg" alt="" width="48" height="48"><p class="fname">The Curious Learning Lab</p><p>An independent educational innovation project by Suganti Veerapandian.</p><p>Built with curiosity. Inspired by a little learner. Created for many more.</p></div>
-    <div><p class="fh">Explore</p><a href="#journeys">Discovery Journeys</a><a href="space-explorer.html">Space Explorer</a><a href="#approach">Learning Approach</a><a href="#roadmap">Roadmap</a></div>
+    <div><p class="fh">Explore</p><a href="#journeys">Discovery Journeys</a><a href="space-explorer.html">Space Explorer</a><a href="ocean-explorer.html">Ocean Explorer</a><a href="#approach">Learning Approach</a><a href="#roadmap">Roadmap</a></div>
     <div><p class="fh">About</p><a href="#about">About Suganti</a><a href="#learning-journey">My Learning Journey</a><a href="#contact">Contact</a></div>
   </div>
   <div class="wrap legal"><p>© 2026–2027 The Curious Learning Lab. All rights reserved.</p><p>An independent project. Not affiliated with NASA, any university, school or government institution. Space Explorer uses public science information from agencies such as NASA, ESA, USGS and NOAA, credited inside the app.</p></div>
@@ -197,5 +223,5 @@
 <div class="modal" id="jmodal" role="dialog" aria-modal="true" aria-labelledby="jmTitle" hidden><div class="mcard" id="jmBody" tabindex="-1"></div></div>
 <div class="modal" id="lightbox" role="dialog" aria-modal="true" aria-label="Certificate preview" hidden><div class="lb"><button class="x" id="lbX" aria-label="Close">×</button><img id="lbImg" alt=""></div></div>
 
-<script src="site.js?v=2"></script></body>
+<script src="site.js?v=3"></script></body>
 </html>
