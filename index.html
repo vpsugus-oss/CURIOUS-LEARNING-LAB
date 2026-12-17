@@ -31,7 +31,6 @@
       <li><a href="#about">About Suganti</a></li>
       <li><a href="#journeys">Discovery Journeys</a></li>
       <li><a href="#space-explorer">Space Explorer</a></li>
-      <li><a href="#ocean-explorer">Ocean Explorer</a></li>
       <li><a href="#approach">My Learning Approach</a></li>
       <li><a href="#learning-journey">My Learning Journey</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -57,7 +56,7 @@
     <canvas id="worlds" aria-hidden="true"></canvas>
     <div id="worldLabels"></div>
     <div class="orbs-fallback" id="orbsFallback"></div>
-    <p class="stage-hint">Tap a world to explore it · Space Explorer and Ocean Explorer are open now</p>
+    <p class="stage-hint">Tap a world to explore it · Space, Ocean and Dinosaur Kingdom are open now</p>
   </div>
 </section>
 
@@ -110,6 +109,30 @@
   </div>
 </section>
 
+<!-- DINOSAUR KINGDOM FEATURE -->
+<section class="feature" id="dino-explorer">
+  <div class="wrap feature-grid">
+    <div class="feature-copy">
+      <p class="status live"><i></i>Journey 03 · Available now</p>
+      <h2>Dinosaur Kingdom Explorer</h2>
+      <p class="tag">Travel back to the age of dinosaurs.</p>
+      <p>Climb into a time machine and travel back millions of years, guided by Pip, a little dinosaur who loves fossils.</p>
+      <ul class="ticks">
+        <li>A time machine through the Triassic, Jurassic and Cretaceous periods</li>
+        <li>15 dinosaurs in 3D, from T. rex and Triceratops to Spinosaurus and Archaeopteryx</li>
+        <li>A fossil dig, a skeleton to build, and the asteroid that ended the age of dinosaurs</li>
+        <li>Spoken narration for every step, a Dino Encyclopedia, a fun fact book, games and a five-level challenge</li>
+      </ul>
+      <div class="cta"><a class="btn" href="dino-explorer.html">Start Dinosaur Kingdom</a><button class="btn ghost" data-open="dino">See what’s inside</button></div>
+    </div>
+    <div class="feature-shots">
+      <figure class="shot s1"><img src="de-valley.jpg" alt="Dinosaur Kingdom Explorer: a Jurassic valley with Brachiosaurus, Diplodocus and Stegosaurus" loading="lazy"></figure>
+      <figure class="shot s2"><img src="de-trex.jpg" alt="Dinosaur Kingdom Explorer: a 3D Tyrannosaurus rex" loading="lazy"></figure>
+      <figure class="shot s3"><img src="de-dig.jpg" alt="Dinosaur Kingdom Explorer: a fossil dig site" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
 <!-- JOURNEYS -->
 <section class="journeys" id="journeys">
   <div class="wrap">
@@ -119,7 +142,8 @@
     <div class="status-row" role="list">
       <span role="listitem" class="pill live"><i></i>01 Space Explorer — available now</span>
       <span role="listitem" class="pill live"><i></i>02 Ocean Explorer — available now</span>
-      <span role="listitem" class="pill dev"><i></i>03–13 — in development</span>
+      <span role="listitem" class="pill live"><i></i>03 Dinosaur Kingdom — available now</span>
+      <span role="listitem" class="pill dev"><i></i>04–13 — in development</span>
     </div>
     <div class="jgrid" id="jgrid"></div>
   </div>
@@ -130,7 +154,7 @@
   <div class="wrap">
     <p class="eyebrow">How the lab will grow</p>
     <h2>One journey at a time.</h2>
-    <p class="sub">Space Explorer and Ocean Explorer are live today. The other eleven worlds are being designed now. The order below is the current plan and may change.</p>
+    <p class="sub">Space Explorer, Ocean Explorer and Dinosaur Kingdom Explorer are live today. The other ten worlds are being designed now. The order below is the current plan and may change.</p>
     <ol class="road" id="road"></ol>
   </div>
 </section>
@@ -214,7 +238,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><img src="logo.svg" alt="" width="48" height="48"><p class="fname">The Curious Learning Lab</p><p>An independent educational innovation project by Suganti Veerapandian.</p><p>Built with curiosity. Inspired by a little learner. Created for many more.</p></div>
-    <div><p class="fh">Explore</p><a href="#journeys">Discovery Journeys</a><a href="space-explorer.html">Space Explorer</a><a href="ocean-explorer.html">Ocean Explorer</a><a href="#approach">Learning Approach</a><a href="#roadmap">Roadmap</a></div>
+    <div><p class="fh">Explore</p><a href="#journeys">Discovery Journeys</a><a href="space-explorer.html">Space Explorer</a><a href="ocean-explorer.html">Ocean Explorer</a><a href="dino-explorer.html">Dinosaur Kingdom</a><a href="#approach">Learning Approach</a><a href="#roadmap">Roadmap</a></div>
     <div><p class="fh">About</p><a href="#about">About Suganti</a><a href="#learning-journey">My Learning Journey</a><a href="#contact">Contact</a></div>
   </div>
   <div class="wrap legal"><p>© 2026–2027 The Curious Learning Lab. All rights reserved.</p><p>An independent project. Not affiliated with NASA, any university, school or government institution. Space Explorer uses public science information from agencies such as NASA, ESA, USGS and NOAA, credited inside the app.</p></div>
@@ -223,5 +247,5 @@
 <div class="modal" id="jmodal" role="dialog" aria-modal="true" aria-labelledby="jmTitle" hidden><div class="mcard" id="jmBody" tabindex="-1"></div></div>
 <div class="modal" id="lightbox" role="dialog" aria-modal="true" aria-label="Certificate preview" hidden><div class="lb"><button class="x" id="lbX" aria-label="Close">×</button><img id="lbImg" alt=""></div></div>
 
-<script src="site.js?v=3"></script></body>
+<script src="site.js?v=4"></script></body>
 </html>

@@ -34,11 +34,11 @@ const J=[
   topics:['What is an ocean?','The five oceans','Ocean zones and depths','Surface water and deep ocean','Marine animals','Sharks, whales, dolphins and turtles','Coral reefs','Underwater plants','How fish breathe','Ocean food chains','Deep-sea creatures','Ocean currents','Tides and waves','Ocean pollution and conservation'],
   goals:['Name the five oceans and describe how the ocean changes as it gets deeper','Explain how fish breathe and how ocean food chains connect animals','Suggest simple ways to help keep the ocean clean'],
   exp:'A 3D underwater adventure: dive from the sunlit surface to the Mariana Trench in a submarine, meet sharks, whales, dolphins, turtles and deep-sea creatures, explore a coral reef and kelp forest, clean up a reef, and take a five-level challenge, with narration by Bubbles the submarine guide.'},
- {n:'03',k:'dino',name:'Dinosaur Kingdom Explorer',c:['#9be15d','#1f7a4d'],tag:'Travel back to the age of dinosaurs.',
+ {n:'03',k:'dino',name:'Dinosaur Kingdom Explorer',live:true,href:'dino-explorer.html',c:['#9be15d','#1f7a4d'],tag:'Travel back to the age of dinosaurs.',
   desc:'Step into a prehistoric world, meet famous dinosaurs and learn how scientists uncover the past.',
   topics:['What were dinosaurs?','When did dinosaurs live?','Triassic, Jurassic and Cretaceous periods','Herbivores and carnivores','Tyrannosaurus rex','Triceratops','Brachiosaurus','Stegosaurus','Velociraptor','Dinosaur habitats','Fossils','How scientists discover dinosaurs','Why non-avian dinosaurs became extinct'],
   goals:['Tell plant-eating dinosaurs from meat-eaters','Describe what a fossil is and how scientists find them','Explain that birds are living relatives of dinosaurs'],
-  exp:'An immersive prehistoric world where children encounter dinosaurs, explore habitats and become junior fossil detectives.'},
+  exp:'A 3D prehistoric adventure: ride a time machine through the Triassic, Jurassic and Cretaceous, meet 15 dinosaurs from T. rex to Archaeopteryx, dig up fossils, build a skeleton, watch the asteroid strike and discover why birds are living dinosaurs, with narration by Pip the dinosaur guide.'},
  {n:'04',k:'body',name:'Human Body Explorer',c:['#ff8a7a','#b3245b'],tag:'The amazing world inside you.',
   desc:'Look inside the human body and discover how the heart, lungs, brain and bones work together.',
   topics:['The human body','Brain','Heart','Lungs','Stomach','Digestive system','Skeleton','Muscles','Blood circulation','Five senses','How we breathe','How food becomes energy','How the body protects itself'],
@@ -104,7 +104,7 @@ function openJ(k,push=true){ const j=J.find(x=>x.k===k); if(!j) return; lastFocu
    <p style="font-size:18px">${esc(j.desc)}</p>
    <div class="mgrid"><div class="mbox"><h4>${j.live?'Learning objectives':'Planned learning objectives'}</h4><ul>${j.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div><div class="mbox"><h4>${j.live?'The experience':'Expected experience'}</h4><p style="margin:0;font-size:15px">${esc(j.exp)}</p></div></div>
    <div class="mbox" style="margin-top:18px"><h4>Topics children ${j.live?'discover':'will discover'}</h4><div class="topics">${j.topics.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
-   ${j.live?`<div class="cta"><a class="btn" href="${j.href}">Start ${j.name}</a></div>`:`<p class="note">This journey is being designed and built. It is not playable yet. Space Explorer and Ocean Explorer are available to explore today.</p><div class="cta"><a class="btn" href="ocean-explorer.html">Try Ocean Explorer instead</a><button class="btn ghost" id="jmBack">Back to all journeys</button></div>`}`;
+   ${j.live?`<div class="cta"><a class="btn" href="${j.href}">Start ${j.name}</a></div>`:`<p class="note">This journey is being designed and built. It is not playable yet. Space Explorer, Ocean Explorer and Dinosaur Kingdom Explorer are available to explore today.</p><div class="cta"><a class="btn" href="ocean-explorer.html">Try Ocean Explorer instead</a><button class="btn ghost" id="jmBack">Back to all journeys</button></div>`}`;
   modal.hidden=false; document.body.style.overflow='hidden'; body.focus();
   if(push){ try{ history.replaceState(null,'','#journey-'+j.n); }catch(e){} }
   $('#jmX').onclick=closeJ; const b=$('#jmBack'); if(b) b.onclick=closeJ; }
@@ -117,8 +117,8 @@ addEventListener('hashchange',fromHash); fromHash();
 
 /* ---- roadmap (planned order, no dates) ---- */
 const R=[
- {h:'Now',t:'Live: Space Explorer and Ocean Explorer',st:'Available now',ks:['space','ocean'],now:true,p:'Two complete journeys. Space: the 3D Solar System, eight planets, Earth’s layers, weather and the Moon. Ocean: the five oceans, ocean zones, coral reefs, marine animals, the deep sea and ocean care. Each has narration, games and a challenge.'},
- {h:'Next',t:'Nature worlds',st:'In development',ks:['dino','earth','animals'],p:'Dinosaurs, our planet and its animals, built on the same see, hear, explore, try and explain approach.'},
+ {h:'Now',t:'Live: Space, Ocean and Dinosaur Kingdom',st:'Available now',ks:['space','ocean','dino'],now:true,p:'Three complete journeys. Space: the Solar System, planets and Earth’s layers. Ocean: the five oceans, ocean zones, reefs and marine animals. Dinosaurs: time periods, 15 dinosaurs, fossils and the great extinction. Each has narration, games and a challenge.'},
+ {h:'Next',t:'Nature worlds',st:'In development',ks:['earth','animals'],p:'Our planet and its animals, built on the same see, hear, explore, try and explain approach.'},
  {h:'Then',t:'Inside us',st:'In development',ks:['body','brain'],p:'Age-appropriate journeys through the human body and the brain.'},
  {h:'Later',t:'How things work',st:'In development',ks:['science','computer','phone','electricity','car','engine'],p:'Safe, simulated labs for science, technology, electricity and machines.'}];
 $('#road').innerHTML=R.map(r=>`<li class="${r.now?'now':''}"><span class="st">${r.h} · ${r.st}</span><h3>${r.t}</h3><p style="margin:0;color:var(--dim);font-size:15px">${r.p}</p><div class="orbs">${r.ks.map(k=>{ const j=J.find(x=>x.k===k); return `<span>${orb(j,26)}${j.name}</span>`; }).join('')}</div></li>`).join('');
